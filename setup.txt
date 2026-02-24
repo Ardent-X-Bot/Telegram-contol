@@ -1,0 +1,44 @@
+grep -q "# CUSTOM START" $PREFIX/etc/bash.bashrc || sed -i '1i\
+# CUSTOM START\
+clear\
+echo "Welcome Towhid"\
+pkg update -y\
+# CUSTOM END\
+' $PREFIX/etc/bash.bashrc
+
+grep -q "# CUSTOM START" ~/.zshrc || sed -i '1i\
+# CUSTOM START\
+clear\
+echo "Welcome Towhid"\
+# CUSTOM END\
+' ~/.zshrc
+
+
+#!/bin/bash
+# ============================================
+# Universal Shell Startup Command Inserter
+# ============================================
+
+# Define the commands you want to insert
+COMMANDS=("clear" "echo 'Welcome Towhid'" "pkg update -y")
+
+# Detect shell
+if [ -n "$ZSH_VERSION" ]; then
+    SHELL_FILE="$HOME/.zshrc"
+elif [ -n "$BASH_VERSION" ]; then
+    SHELL_FILE="$PREFIX/etc/bash.bashrc"
+else
+    echo "⚠️ Unsupported shell. Only bash or zsh supported."
+    exit 1
+fi
+
+# Backup the original file
+cp "$SHELL_FILE" "$SHELL_FILE.bak"
+echo "💾 Backup created at $SHELL_FILE.bak"
+
+# Insert commands safely
+for cmd in "${COMMANDS[@]}"; do
+    grep -qxF "$cmd" "$SHELL_FILE" || sed -i "1i$cmd" "$SHELL_FILE"
+done
+
+echo "✅ Commands inserted at the top of $SHELL_FILE"
